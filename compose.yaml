@@ -1,8 +1,24 @@
 services:
   api:
     build: .
-    ports: ["8000:8000"]
-    volumes: ["./data:/app/data"]
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      # Le decimos a la API cómo conectarse a la base de datos dentro de Docker
+      - DATABASE_URL=postgresql://postgres:superpassword@db:5432/airport_db
+
+  db:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: superpassword
+      POSTGRES_DB: airport_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
